@@ -54,3 +54,11 @@ export async function getCurrentUser(): Promise<Omit<User, "passwordHash"> | nul
 
   return user;
 }
+
+/** 校验管理员权限，非管理员抛出 Response 可读的错误 */
+export async function requireAdmin(): Promise<void> {
+  const session = await getSession();
+  if (!session.userId || session.role !== "ADMIN") {
+    throw new Error("FORBIDDEN");
+  }
+}
