@@ -10,6 +10,8 @@ const sessionOptions = {
   password: process.env.SESSION_SECRET || "minimall-dev-secret-change-in-production",
   cookieName: "minimall-session",
   cookieOptions: {
+    httpOnly: true,
+    sameSite: "lax" as const,
     secure: process.env.NODE_ENV === "production",
   },
 };
