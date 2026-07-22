@@ -6,10 +6,17 @@ export interface SessionData {
   role: string;
 }
 
+const SESSION_SECRET = process.env.SESSION_SECRET;
+if (!SESSION_SECRET) {
+  throw new Error("SESSION_SECRET 环境变量未设置，请运行 openssl rand -hex 32 生成密钥");
+}
+
 const sessionOptions = {
-  password: process.env.SESSION_SECRET || "minimall-dev-secret-change-in-production",
+  password: SESSION_SECRET,
   cookieName: "minimall-session",
   cookieOptions: {
+    httpOnly: true,
+    sameSite: "lax" as const,
     secure: process.env.NODE_ENV === "production",
   },
 };
