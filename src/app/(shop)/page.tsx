@@ -19,8 +19,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const category = params.category || undefined;
   const page = Math.max(1, Number(params.page) || 1);
 
-  // 并行获取分类和商品
-  const [categories, productsData] = await Promise.all([
+  // 构建查询条件（复用）
+  const where = {
+    status: "ACTIVE" as const,
+    ...(search && { name: { contains: search } }),
+    ...(category && { category: { slug: category } }),
+  };
+
+  // 并行获取分类、商品列表、总数
+  const [categories, productsData, total] = await Promise.all([
     prisma.category.findMany({
       include: {
         _count: {
@@ -30,26 +37,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       orderBy: { name: "asc" },
     }),
     prisma.product.findMany({
-      where: {
-        status: "ACTIVE",
-        ...(search && { name: { contains: search } }),
-        ...(category && { category: { slug: category } }),
-      },
+      where,
       select: { id: true, name: true, price: true, image: true, stock: true },
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
+    prisma.product.count({ where }),
   ]);
-
-  // 单独查询总数（filter 相同条件）
-  const total = await prisma.product.count({
-    where: {
-      status: "ACTIVE",
-      ...(search && { name: { contains: search } }),
-      ...(category && { category: { slug: category } }),
-    },
-  });
 
   const totalPages = Math.ceil(total / PAGE_SIZE);
 

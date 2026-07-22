@@ -14,9 +14,11 @@ interface AddToCartButtonProps {
 export function AddToCartButton({ productId, disabled }: AddToCartButtonProps) {
   const [loading, setLoading] = useState(false);
   const [added, setAdded] = useState(false);
+  const [error, setError] = useState(false);
 
   const handleAddToCart = async () => {
     setLoading(true);
+    setError(false);
     try {
       // 购物车 API 尚未实现，后续补充
       const res = await fetch("/api/cart/add", {
@@ -27,27 +29,41 @@ export function AddToCartButton({ productId, disabled }: AddToCartButtonProps) {
       if (res.ok) {
         setAdded(true);
         setTimeout(() => setAdded(false), 2000);
+      } else {
+        setError(true);
       }
     } catch {
-      // 暂不处理
+      setError(true);
     } finally {
       setLoading(false);
     }
   };
 
+  const buttonText = added
+    ? "✓ 已加入购物车"
+    : error
+      ? "添加失败，请重试"
+      : disabled
+        ? "暂时缺货"
+        : loading
+          ? "添加中…"
+          : "加入购物车";
+
+  const buttonClass = added
+    ? "bg-green-600 text-white"
+    : error
+      ? "bg-red-500 text-white hover:bg-red-600"
+      : disabled
+        ? "bg-zinc-200 text-zinc-400 cursor-not-allowed"
+        : "bg-blue-600 text-white hover:bg-blue-700 active:scale-[0.98]";
+
   return (
     <button
       onClick={handleAddToCart}
       disabled={disabled || loading}
-      className={`w-full h-12 rounded-xl text-sm font-medium transition-all ${
-        added
-          ? "bg-green-600 text-white"
-          : disabled
-            ? "bg-zinc-200 text-zinc-400 cursor-not-allowed"
-            : "bg-blue-600 text-white hover:bg-blue-700 active:scale-[0.98]"
-      }`}
+      className={`w-full h-12 rounded-xl text-sm font-medium transition-all ${buttonClass}`}
     >
-      {added ? "✓ 已加入购物车" : disabled ? "暂时缺货" : loading ? "添加中…" : "加入购物车"}
+      {buttonText}
     </button>
   );
 }

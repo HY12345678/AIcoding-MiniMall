@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 
 interface Category {
   id: number;
@@ -26,10 +26,14 @@ export function SearchBar({ categories }: SearchBarProps) {
   const currentCategory = searchParams.get("category") || "";
   const [keyword, setKeyword] = useState(currentSearch);
 
+  // 用 ref 保存当前分类，避免防抖 timer 触发时读到过时的闭包值
+  const currentCategoryRef = useRef(currentCategory);
+  currentCategoryRef.current = currentCategory;
+
   // 关键词变化后 300ms 防抖搜索
   useEffect(() => {
     const timer = setTimeout(() => {
-      updateParams(keyword, currentCategory);
+      updateParams(keyword, currentCategoryRef.current);
     }, 300);
     return () => clearTimeout(timer);
   }, [keyword]);
