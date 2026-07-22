@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { verifyPassword, setSession, hashPassword } from "@/lib/auth";
+import { verifyPassword, setSession } from "@/lib/auth";
 
-// 用于时序防御的虚拟哈希——用户不存在时也执行 bcrypt，防邮箱枚举
-const DUMMY_HASH = "$2a$10$dummy.dummy.dummy.dummy.dummy.dummy.dummy.dummy.dummydumm";
+// 有效的 bcrypt 哈希（60 字符）—— 用户不存在时也执行 bcrypt 计算，防时序攻击
+const DUMMY_HASH = "$2b$10$W7iC7pJkOXiG8dlHjtS0DeBJiCZbUrxQq/BUchXGU8IY1S.mG8P/q";
 
 /**
  * POST /api/auth/login — 登录
