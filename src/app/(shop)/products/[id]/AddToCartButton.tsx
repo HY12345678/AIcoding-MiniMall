@@ -20,8 +20,7 @@ export function AddToCartButton({ productId, disabled }: AddToCartButtonProps) {
     setLoading(true);
     setError(false);
     try {
-      // 购物车 API 尚未实现，后续补充
-      const res = await fetch("/api/cart/add", {
+      const res = await fetch("/api/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ productId, quantity: 1 }),
@@ -29,6 +28,8 @@ export function AddToCartButton({ productId, disabled }: AddToCartButtonProps) {
       if (res.ok) {
         setAdded(true);
         setTimeout(() => setAdded(false), 2000);
+      } else if (res.status === 401) {
+        window.location.href = "/login";
       } else {
         setError(true);
       }
